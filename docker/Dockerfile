@@ -6,6 +6,17 @@
 #   docker build --build-arg BASE_TAG=v0.12.7 -f docker/Dockerfile .
 ARG BASE_TAG=v0.12.7
 FROM rg.fr-par.scw.cloud/cryptomentor/pixelfed:${BASE_TAG}
+# k8s#639 (2026-11-26): Sicherheitsupdates der PHP-Abhaengigkeiten (u. a. laravel/framework
+# 12.51 -> 12.74 TokenGuard-Bypass, mtdowling/jmespath.php, guzzle, symfony/http-foundation
+# 7.3.7 -> 7.4.x, aws-sdk, phpseclib, web-token). Das Basis-Image bringt vendor/ aus dem
+# v0.12.7-Release mit; hier wird es aus dem aktualisierten composer.lock neu installiert.
+USER root
+COPY composer.json composer.lock /var/www/html/
+RUN cd /var/www/html \
+ && COMPOSER_ALLOW_SUPERUSER=1 composer install --no-interaction --no-scripts --optimize-autoloader \
+ && php artisan package:discover --ansi \
+ && chown -R www-data:www-data bootstrap/cache
+USER www-data
 
 # #6609, #6610, RESTRICTED_INSTANCE: Handler, ApiV1Controller, Kernel, RestrictedAccess
 COPY app/Exceptions/Handler.php \
