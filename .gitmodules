@@ -1,0 +1,3 @@
+[submodule ".claude-rules"]
+	path = .claude-rules
+	url = https://github.com/cryptomentor-de/claude-rules.git
